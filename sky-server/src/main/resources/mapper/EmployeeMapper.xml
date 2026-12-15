@@ -13,6 +13,10 @@
         order by create_time desc
     </select>
 
+    <select id="queryById" resultType="com.sky.entity.Employee">
+        select * from employee where id = #{id};
+    </select>
+
     <update id="update" parameterType="Employee">
         update employee
         <set>

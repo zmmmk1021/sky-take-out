@@ -38,4 +38,11 @@ public interface EmployeeMapper {
      * @param e
      */
     void update(Employee e);
+
+    /**
+     * 根据员工ID查询信息
+     * @param id
+     * @return
+     */
+    Employee queryById(long id);
 }

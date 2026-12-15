@@ -63,7 +63,6 @@ public class EmployeeController {
 
     /**
      * 退出
-     *
      * @return
      */
     @PostMapping("/logout")
@@ -73,7 +72,8 @@ public class EmployeeController {
 
     /**
      * 新增员工
-     *
+     * @param employeeDTO
+     * @return
      */
     @PostMapping
     public Result save(@RequestBody EmployeeDTO employeeDTO){
@@ -84,6 +84,8 @@ public class EmployeeController {
 
     /**
      * 员工分页查询
+     * @param employeePageQueryDTO
+     * @return
      */
     @GetMapping("/page")
     public Result<PageResult> page(EmployeePageQueryDTO employeePageQueryDTO){
@@ -100,8 +102,32 @@ public class EmployeeController {
      */
     @PostMapping("/status/{status}")
     public Result startOrStop(@PathVariable Integer status,long id){
+        log.info("启用或禁用员工信息：{},{}",status,id);
         employeeService.startOrStop(status,id);
         return Result.success();
     }
 
+    /**
+     * 查询回显
+     * @param id
+     * @return
+     */
+    @GetMapping("/{id}")
+    public Result<Employee> queryById(@PathVariable long id){
+        log.info("根据ID查询员工信息:{}",id);
+        Employee employee = employeeService.queryById(id);
+        return Result.success(employee);
+    }
+
+    /**
+     * 编辑员工信息
+     * @param employeeDTO
+     * @return
+     */
+    @PutMapping
+    public Result update(@RequestBody EmployeeDTO employeeDTO){
+        log.info("编辑员工信息：{}",employeeDTO);
+        employeeService.update(employeeDTO);
+        return Result.success();
+    }
 }

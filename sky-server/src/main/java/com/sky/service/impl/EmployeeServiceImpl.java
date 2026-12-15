@@ -122,4 +122,30 @@ public class EmployeeServiceImpl implements EmployeeService {
         employeeMapper.update(e);
     }
 
+    /**
+     * 根据ID查询员工信息
+     * @param id
+     * @return
+     */
+    @Override
+    public Employee queryById(long id) {
+        Employee e = employeeMapper.queryById(id);
+        e.setPassword("****");
+        return e;
+    }
+
+    /**
+     * 修改员工信息
+     * @param employeeDTO
+     */
+    @Override
+    public void update(EmployeeDTO employeeDTO) {
+        Employee e = new Employee();
+        BeanUtils.copyProperties(employeeDTO,e);
+
+        e.setUpdateTime(LocalDateTime.now());
+        e.setUpdateUser(BaseContext.getCurrentId());
+        employeeMapper.update(e);
+    }
+
 }
