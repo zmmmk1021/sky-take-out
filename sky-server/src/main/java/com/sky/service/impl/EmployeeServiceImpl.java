@@ -103,4 +103,23 @@ public class EmployeeServiceImpl implements EmployeeService {
         return new PageResult(p.getTotal(),p.getResult());
     }
 
+    /**
+     * 启用或禁用员工账号
+     * @param status
+     * @param id
+     */
+    @Override
+    public void startOrStop(Integer status, long id) {
+        //1.new一个对象
+        //Employee e = new Employee();
+        //e.setStatus(status);
+        //e.setId(id);
+        //2.使用构建器创建对象
+        Employee e = Employee.builder()
+                .status(status)
+                .id(id)
+                .build();
+        employeeMapper.update(e);
+    }
+
 }

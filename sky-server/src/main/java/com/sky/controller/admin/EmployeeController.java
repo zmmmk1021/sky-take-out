@@ -92,4 +92,16 @@ public class EmployeeController {
         return Result.success(pageResult);
     }
 
+    /**
+     * 启用或禁用员工账号
+     * @param status
+     * @param id
+     * @return
+     */
+    @PostMapping("/status/{status}")
+    public Result startOrStop(@PathVariable Integer status,long id){
+        employeeService.startOrStop(status,id);
+        return Result.success();
+    }
+
 }
