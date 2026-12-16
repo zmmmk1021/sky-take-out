@@ -59,7 +59,7 @@ public class AutoFillAspect {
             Method setCreateUser = entity.getClass().getDeclaredMethod(AutoFillConstant.SET_CREATE_USER, Long.class);
             Method setUpdateUser = entity.getClass().getDeclaredMethod(AutoFillConstant.SET_UPDATE_USER, Long.class);
 
-            //为实体对象进行赋值
+            //通过反射为对象进行赋值
             setCreateTime.invoke(entity,now);
             setUpdateTime.invoke(entity,now);
             setCreateUser.invoke(entity,id);
