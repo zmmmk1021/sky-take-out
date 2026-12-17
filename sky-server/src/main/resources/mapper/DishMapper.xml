@@ -32,18 +32,20 @@
     </delete>
 
     <select id="QueryPage" resultType="com.sky.vo.DishVO">
-        select d.*,c.name category_name from dish d left join category c on d.category_id = c.id
+        select d.*, c.name category_name
+        from dish d
+        left join category c on d.category_id = c.id
         <where>
-            <if test="name != null">
-                d.name like concat('%',#{name},'%') and
+            <if test="name != null and name != ''">
+                and d.name like concat('%', #{name}, '%')
             </if>
             <if test="categoryId != null">
-                d.category_id = #{categoryId} and
+                and d.category_id = #{categoryId}
             </if>
             <if test="status != null">
-                d.status = #{status}
+                and d.status = #{status}
             </if>
         </where>
-        order by create_time desc
+        order by d.create_time desc
     </select>
 </mapper>
