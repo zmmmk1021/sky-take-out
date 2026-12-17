@@ -9,4 +9,6 @@ import java.util.List;
 public interface DishFlavorMapper {
 
     void insertBacth(List<DishFlavor> flavors);
+
+    void delete(List<Long> ids);
 }

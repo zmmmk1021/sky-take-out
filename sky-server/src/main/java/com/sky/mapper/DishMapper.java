@@ -9,6 +9,8 @@ import com.sky.vo.DishVO;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 
+import java.util.List;
+
 @Mapper
 public interface DishMapper {
 
@@ -30,5 +32,17 @@ public interface DishMapper {
      */
     Page<DishVO> QueryPage(DishPageQueryDTO dishPageQueryDTO);
 
+    /**
+     * 根据菜品id查询其状态
+     * @param id
+     * @return
+     */
+    @Select("select status from dish where id = #{id}")
+    int QueryById(Long id);
 
+    /**
+     * 根据ids动态删除菜品
+     * @param ids
+     */
+    void delete(List<Long> ids);
 }
