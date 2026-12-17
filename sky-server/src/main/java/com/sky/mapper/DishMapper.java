@@ -33,16 +33,23 @@ public interface DishMapper {
     Page<DishVO> QueryPage(DishPageQueryDTO dishPageQueryDTO);
 
     /**
-     * 根据菜品id查询其状态
+     * 根据菜品id查询
      * @param id
      * @return
      */
-    @Select("select status from dish where id = #{id}")
-    int QueryById(Long id);
+    @Select("select * from dish where id = #{id}")
+    Dish QueryById(Long id);
 
     /**
      * 根据ids动态删除菜品
      * @param ids
      */
     void delete(List<Long> ids);
+
+    /**
+     * 根据id修改菜品数据
+     * @param dish
+     */
+    @AutoFill(value = OperationType.UPDATE)
+    void updateDish(Dish dish);
 }

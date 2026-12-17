@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -53,7 +54,7 @@ public class DishServiceImpl implements DishService {
             flavors.forEach((a) ->{
                 a.setDishId(dishId);
             });
-            dishFlavorMapper.insertBacth(flavors);
+            dishFlavorMapper.insertBatch(flavors);
         }
     }
 
@@ -77,8 +78,8 @@ public class DishServiceImpl implements DishService {
     public void delete(List<Long> ids) {
         //1.判断菜品的状态
         for (Long id : ids){
-            int status = dishMapper.QueryById(id);
-            if (status == StatusConstant.ENABLE){
+            Dish dish = dishMapper.QueryById(id);
+            if (dish.getStatus() == StatusConstant.ENABLE){
                 throw new DeletionNotAllowedException(MessageConstant.DISH_ON_SALE);
             }
         }
@@ -92,5 +93,54 @@ public class DishServiceImpl implements DishService {
         //3.删除菜品数据/口味数据
         dishMapper.delete(ids);
         dishFlavorMapper.delete(ids);
+    }
+
+    /**
+     * 根据id查询菜品
+     * @param id
+     * @return
+     */
+    @Override
+    public DishVO queryById(Long id) {
+        //1.查询菜品信息
+        Dish dish = dishMapper.QueryById(id);
+
+        //2.查询口味信息
+        List<DishFlavor> dishFlavors = dishFlavorMapper.QueryById(id);
+
+        //3.封装
+        DishVO dishvo = new DishVO();
+        BeanUtils.copyProperties(dish,dishvo);
+        dishvo.setFlavors(dishFlavors);
+        return dishvo;
+    }
+
+    /**
+     * 修改菜品数据
+     * @param dishDTO
+     */
+    @Transactional
+    @Override
+    public void update(DishDTO dishDTO) {
+        //1.修改菜品数据
+        Dish dish = new Dish();
+        BeanUtils.copyProperties(dishDTO,dish);
+        dishMapper.updateDish(dish);
+
+        //2.修改口味数据
+        //2.1.先删除
+        List<Long> dishId = Collections.singletonList(dish.getId());
+        dishFlavorMapper.delete(dishId);
+
+        //2.2.后插入
+        List<DishFlavor> flavors = dishDTO.getFlavors();
+
+        //有值才插入
+        if (flavors != null && flavors.size() > 0){
+            for (DishFlavor flavor : flavors) {
+                flavor.setDishId(dish.getId());
+            }
+            dishFlavorMapper.insertBatch(flavors);
+        }
     }
 }
