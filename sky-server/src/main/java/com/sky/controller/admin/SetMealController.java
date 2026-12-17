@@ -4,11 +4,10 @@ import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
 import com.sky.service.SetMealService;
+import com.sky.vo.SetmealVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @RestController
@@ -28,5 +27,29 @@ public class SetMealController {
         log.info("套餐分页查询：{}",setmealPageQueryDTO);
         PageResult pageResult = setMealService.page(setmealPageQueryDTO);
         return Result.success(pageResult);
+    }
+
+    /**
+     * 套餐的起售和停售
+     * @param status
+     * @return
+     */
+    @PostMapping("/status/{status}")
+    public Result startOrStop(@PathVariable int status,Long id){
+        log.info("套餐状态：{}",status);
+        setMealService.startOrStop(status,id);
+        return Result.success();
+    }
+
+    /**
+     * 根据ID查询套餐（修改时的查询回显）
+     * @param id
+     * @return
+     */
+    @GetMapping("/{id}")
+    public Result<SetmealVO> queryById(@PathVariable Long id){
+        log.info("根据id查询套餐：{}", id);
+        SetmealVO setmealVO = setMealService.queryById(id);
+        return Result.success(setmealVO);
     }
 }
