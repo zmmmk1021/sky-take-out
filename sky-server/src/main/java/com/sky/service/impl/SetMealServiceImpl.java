@@ -4,20 +4,24 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.constant.StatusConstant;
+import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Dish;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
 import com.sky.exception.SetmealEnableFailedException;
 import com.sky.mapper.DishMapper;
+import com.sky.mapper.MealDishMapper;
 import com.sky.mapper.SetMealDishMapper;
 import com.sky.mapper.SetmealMapper;
 import com.sky.result.PageResult;
 import com.sky.service.SetMealService;
 import com.sky.vo.SetmealVO;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -31,6 +35,8 @@ public class SetMealServiceImpl implements SetMealService {
     private SetMealDishMapper setMealDishMapper;
     @Autowired
     private DishMapper dishMapper;
+    @Autowired
+    private MealDishMapper mealDishMapper;
 
     /**
      * 套餐分页查询
@@ -49,6 +55,7 @@ public class SetMealServiceImpl implements SetMealService {
      * @param status
      * @param id
      */
+    @Transactional
     @Override
     public void startOrStop(int status, Long id) {
         if (status == StatusConstant.ENABLE){ //如果想把套餐变为起售，那么菜品不能有一个为停售
@@ -84,5 +91,32 @@ public class SetMealServiceImpl implements SetMealService {
         setmealVO.setSetmealDishes(list);
 
         return setmealVO;
+    }
+
+    /**
+     * 修改套餐
+     * @param setmealDTO
+     */
+    @Transactional
+    @Override
+    public void updateMeal(SetmealDTO setmealDTO) {
+        //1.更新基础套餐信息
+        Setmeal setmeal = new Setmeal();
+        BeanUtils.copyProperties(setmealDTO,setmeal);
+        setmealMapper.update(setmeal);
+
+        //2.更新套餐关联的菜品(先删除后插入)
+        Long mealId = setmeal.getId();
+        mealDishMapper.delete(mealId);
+
+        List<SetmealDish> setmealDishes = setmealDTO.getSetmealDishes();
+        if (setmealDishes != null && setmealDishes.size() > 0){
+
+            setmealDishes.forEach((setmealDish) -> {
+                setmealDish.setSetmealId(mealId);
+            });
+
+            mealDishMapper.insert(setmealDishes);
+        }
     }
 }

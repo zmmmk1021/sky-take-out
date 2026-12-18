@@ -3,8 +3,15 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
 <mapper namespace="com.sky.mapper.MealDishMapper">
 
+    <insert id="insert">
+        insert into setmeal_dish (setmeal_id, dish_id, name, price, copies) values
+        <foreach collection="setmealDishes" item="d" separator=",">
+            (#{d.setmealId},#{d.dishId},#{d.name},#{d.price},#{d.copies})
+        </foreach>  #不能用open和close，因为他两的括号只在循环开始和结束有，不能在每一次循环中带上括号
+    </insert>
+
     <select id="QueryByMealAndDish" resultType="java.lang.Long">
-        select * from setmeal_dish where id in 
+        select setmeal_id from setmeal_dish where dish_id in
         <foreach collection="ids" item="id" open="(" close=")">
             #{id}
         </foreach>

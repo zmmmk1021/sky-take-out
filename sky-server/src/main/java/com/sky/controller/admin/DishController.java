@@ -79,4 +79,17 @@ public class DishController {
         dishService.update(dishDTO);
         return Result.success();
     }
+
+    /**
+     * 菜品的起售和停售
+     * @param id
+     * @param status
+     * @return
+     */
+    @PostMapping("/status/{status}")
+    public Result startOrStop(@PathVariable int status,Long id ){
+        log.info("菜品的起停售stauts:{},id:{}",status,id);
+        dishService.startOrStop(status,id);
+        return Result.success();
+    }
 }

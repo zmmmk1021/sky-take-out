@@ -8,10 +8,13 @@ import com.sky.dto.DishDTO;
 import com.sky.dto.DishPageQueryDTO;
 import com.sky.entity.Dish;
 import com.sky.entity.DishFlavor;
+import com.sky.entity.Setmeal;
+import com.sky.enumeration.OperationType;
 import com.sky.exception.DeletionNotAllowedException;
 import com.sky.mapper.DishFlavorMapper;
 import com.sky.mapper.DishMapper;
 import com.sky.mapper.MealDishMapper;
+import com.sky.mapper.SetmealMapper;
 import com.sky.result.PageResult;
 import com.sky.service.DishService;
 import com.sky.vo.DishVO;
@@ -32,6 +35,8 @@ public class DishServiceImpl implements DishService {
     private DishFlavorMapper dishFlavorMapper;
     @Autowired
     private MealDishMapper mealDishMapper;
+    @Autowired
+    private SetmealMapper setmealMapper;
 
     /**
      * 新增菜品及其口味
@@ -142,5 +147,36 @@ public class DishServiceImpl implements DishService {
             }
             dishFlavorMapper.insertBatch(flavors);
         }
+    }
+
+    /**
+     * 菜品的起停售
+     * @param status
+     * @param id
+     */
+    @Transactional
+    @Override
+    public void startOrStop(int status, Long id) {
+        if (status == StatusConstant.DISABLE){  //停售菜品时，把关联的套餐一并停售
+            List<Long> ids = Collections.singletonList(id);
+            List<Long> mealIds = mealDishMapper.QueryByMealAndDish(ids);
+            if (mealIds != null && mealIds.size() > 0){
+                for (Long mealId:mealIds){
+                    Setmeal setmeal = Setmeal.builder()
+                                             .id(mealId)
+                                             .status(StatusConstant.DISABLE)
+                                             .build();
+                    /*Setmeal setmeal = new Setmeal();
+                    setmeal.setId(mealId);
+                    setmeal.setStatus(StatusConstant.DISABLE);*/
+                    setmealMapper.update(setmeal);
+                }
+
+            }
+        }
+        Dish dish = new Dish();
+        dish.setStatus(status);
+        dish.setId(id);
+        dishMapper.updateDish(dish);
     }
 }

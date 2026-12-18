@@ -1,5 +1,6 @@
 package com.sky.controller.admin;
 
+import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.result.PageResult;
 import com.sky.result.Result;
@@ -51,5 +52,17 @@ public class SetMealController {
         log.info("根据id查询套餐：{}", id);
         SetmealVO setmealVO = setMealService.queryById(id);
         return Result.success(setmealVO);
+    }
+
+    /**
+     * 修改套餐
+     * @param setmealDTO
+     * @return
+     */
+    @PutMapping
+    public Result updateMeal(@RequestBody SetmealDTO setmealDTO){
+        log.info("修改套餐:{}",setmealDTO);
+        setMealService.updateMeal(setmealDTO);
+        return Result.success();
     }
 }

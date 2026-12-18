@@ -19,4 +19,6 @@ public interface DishService {
     DishVO queryById(Long id);
 
     void update(DishDTO dishDTO);
+
+    void startOrStop(int status, Long id);
 }
