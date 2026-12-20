@@ -17,4 +17,6 @@ public interface SetMealService {
     void updateMeal(SetmealDTO setmealDTO);
 
     void deleteMeal(List<Long> ids);
+
+    void insertMeal(SetmealDTO setmealDTO);
 }

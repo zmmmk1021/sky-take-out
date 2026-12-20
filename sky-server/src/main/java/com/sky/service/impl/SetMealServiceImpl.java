@@ -145,4 +145,26 @@ public class SetMealServiceImpl implements SetMealService {
             mealDishMapper.delete(id);
         }
     }
+
+    /**
+     * 新增套餐
+     * @param setmealDTO
+     */
+    @Transactional
+    @Override
+    public void insertMeal(SetmealDTO setmealDTO) {
+        Setmeal setmeal = new Setmeal();
+        BeanUtils.copyProperties(setmealDTO,setmeal);
+        setmeal.setStatus(StatusConstant.DISABLE); //新增的套餐默认为停用
+        setmealMapper.insert(setmeal);
+
+        Long mealId = setmeal.getId();
+        List<SetmealDish> setmealDishes = setmealDTO.getSetmealDishes();
+        if (setmealDishes != null && setmealDishes.size() > 0){
+            setmealDishes.forEach((setmealDish -> {
+                setmealDish.setSetmealId(mealId);
+            }));
+            mealDishMapper.insert(setmealDishes);
+        }
+    }
 }

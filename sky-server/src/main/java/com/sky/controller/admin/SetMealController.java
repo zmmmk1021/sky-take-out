@@ -79,4 +79,16 @@ public class SetMealController {
         setMealService.deleteMeal(ids);
         return Result.success();
     }
+
+    /**
+     * 新增套餐
+     * @param setmealDTO
+     * @return
+     */
+    @PostMapping
+    public Result insertMeal(@RequestBody SetmealDTO setmealDTO){
+        log.info("新增套餐：{}",setmealDTO);
+        setMealService.insertMeal(setmealDTO);
+        return Result.success();
+    }
 }
