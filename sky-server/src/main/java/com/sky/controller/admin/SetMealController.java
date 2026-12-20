@@ -10,6 +10,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @Slf4j
 @RestController
 @RequestMapping("/admin/setmeal")
@@ -63,6 +65,18 @@ public class SetMealController {
     public Result updateMeal(@RequestBody SetmealDTO setmealDTO){
         log.info("修改套餐:{}",setmealDTO);
         setMealService.updateMeal(setmealDTO);
+        return Result.success();
+    }
+
+    /**
+     * 批量删除套餐
+     * @param ids
+     * @return
+     */
+    @DeleteMapping
+    public Result deleteMeal(@RequestParam List<Long> ids){
+        log.info("批量删除套餐:{}",ids);
+        setMealService.deleteMeal(ids);
         return Result.success();
     }
 }

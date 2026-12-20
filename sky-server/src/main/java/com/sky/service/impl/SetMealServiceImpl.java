@@ -9,6 +9,7 @@ import com.sky.dto.SetmealPageQueryDTO;
 import com.sky.entity.Dish;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
+import com.sky.exception.DeletionNotAllowedException;
 import com.sky.exception.SetmealEnableFailedException;
 import com.sky.mapper.DishMapper;
 import com.sky.mapper.MealDishMapper;
@@ -117,6 +118,31 @@ public class SetMealServiceImpl implements SetMealService {
             });
 
             mealDishMapper.insert(setmealDishes);
+        }
+    }
+
+    /**
+     * 批量删除套餐
+     * @param ids
+     */
+    @Transactional
+    @Override
+    public void deleteMeal(List<Long> ids) {
+        //1.根据id查询套餐状态
+        ids.forEach((id)->{
+            SetmealVO setmealVO = setmealMapper.queryById(id);
+            int status = setmealVO.getStatus();
+            if (status == StatusConstant.ENABLE){
+                throw new DeletionNotAllowedException(MessageConstant.SETMEAL_ON_SALE);
+            }
+        });
+
+        //2.删除套餐表里的数据
+        setmealMapper.deleteBatch(ids);
+
+        //3.删除套餐-菜品表里的数据
+        for(Long id : ids){
+            mealDishMapper.delete(id);
         }
     }
 }
