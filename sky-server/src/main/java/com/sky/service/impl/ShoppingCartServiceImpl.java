@@ -1,0 +1,65 @@
+package com.sky.service.impl;
+
+import com.sky.context.BaseContext;
+import com.sky.dto.ShoppingCartDTO;
+import com.sky.entity.Dish;
+import com.sky.entity.ShoppingCart;
+import com.sky.mapper.DishMapper;
+import com.sky.mapper.SetmealMapper;
+import com.sky.mapper.ShoppingCartMapper;
+import com.sky.service.ShoppingCartService;
+import com.sky.vo.SetmealVO;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+public class ShoppingCartServiceImpl implements ShoppingCartService {
+
+    @Autowired
+    private ShoppingCartMapper shoppingCartMapper;
+    @Autowired
+    private DishMapper dishMapper;
+    @Autowired
+    private SetmealMapper setmealMapper;
+
+    @Override
+    public void addShoppingCart(ShoppingCartDTO shoppingCartDTO) {
+        //1.判断这个商品在不在购物车
+        ShoppingCart shoppingCart = new ShoppingCart();
+        BeanUtils.copyProperties(shoppingCartDTO,shoppingCart); //因为查询还需要根据userid来查
+        Long userid = BaseContext.getCurrentId();
+        shoppingCart.setUserId(userid);
+
+        List<ShoppingCart> list = shoppingCartMapper.list(shoppingCart);
+        //在则添加数量
+        if (list != null && list.size() > 0){
+            Integer number = list.get(0).getNumber();
+            Long id = list.get(0).getId();
+            shoppingCartMapper.updateByNumbers(number + 1,id);
+        }else{
+        //不在则判断当前商品为菜品还是套餐
+            Long dishId = shoppingCart.getDishId();
+            if (dishId != null){
+                //当前为菜品
+                Dish dish = dishMapper.QueryById(dishId);
+                shoppingCart.setName(dish.getName());
+                shoppingCart.setImage(dish.getImage());
+                shoppingCart.setAmount(dish.getPrice());
+            }else{
+                //当前为套餐
+                Long mealId = shoppingCart.getSetmealId();
+                SetmealVO setmealVO = setmealMapper.queryById(mealId);
+                shoppingCart.setImage(setmealVO.getImage());
+                shoppingCart.setName(setmealVO.getName());
+                shoppingCart.setAmount(setmealVO.getPrice());
+            }
+            shoppingCart.setNumber(1);
+            shoppingCart.setCreateTime(LocalDateTime.now());
+            shoppingCartMapper.insert(shoppingCart);
+        }
+    }
+}
