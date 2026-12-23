@@ -20,6 +20,7 @@ import com.sky.service.DishService;
 import com.sky.vo.DishVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -157,6 +158,7 @@ public class DishServiceImpl implements DishService {
      */
     @Transactional
     @Override
+    @CacheEvict(cacheNames = "setmealCache",allEntries = true)
     public void startOrStop(int status, Long id) {
         if (status == StatusConstant.DISABLE){  //停售菜品时，把关联的套餐一并停售
             List<Long> ids = Collections.singletonList(id);
