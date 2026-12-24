@@ -1,9 +1,7 @@
 package com.sky.mapper;
 
 import com.sky.entity.ShoppingCart;
-import org.apache.ibatis.annotations.Insert;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -30,4 +28,17 @@ public interface ShoppingCartMapper {
     @Insert("insert into shopping_cart (user_id,dish_id,setmeal_id,dish_flavor,image,number,amount,name,create_time) " +
             "values (#{userId},#{dishId},#{setmealId},#{dishFlavor},#{image},#{number},#{amount},#{name},#{createTime})")
     void insert(ShoppingCart shoppingCart);
+
+    /**
+     * 根据用户id查询购物车
+     * @param userId
+     */
+    @Select("select * from shopping_cart where user_id = #{userId}")
+    List<ShoppingCart> queryByUserId(Long userId);
+
+    /**
+     * 根据用户ID删除购物车数据
+     */
+    @Delete("delete from shopping_cart where user_id = #{userId}")
+    void clean(Long userId);
 }
