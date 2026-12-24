@@ -1,5 +1,6 @@
 package com.sky.mapper;
 
+import com.sky.dto.ShoppingCartDTO;
 import com.sky.entity.ShoppingCart;
 import org.apache.ibatis.annotations.*;
 
@@ -41,4 +42,11 @@ public interface ShoppingCartMapper {
      */
     @Delete("delete from shopping_cart where user_id = #{userId}")
     void clean(Long userId);
+
+    /**
+     * 根据id删除商品数据
+     * @param id
+     */
+    @Delete("delete from shopping_cart where id = #{id}")
+    void delete(Long id);
 }

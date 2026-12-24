@@ -11,4 +11,6 @@ public interface ShoppingCartService {
     List<ShoppingCart> look();
 
     void clean();
+
+    void deleteOfOne(ShoppingCartDTO shoppingCartDTO);
 }

@@ -1,5 +1,6 @@
 package com.sky.service.impl;
 
+import com.fasterxml.jackson.databind.ser.Serializers;
 import com.sky.context.BaseContext;
 import com.sky.dto.ShoppingCartDTO;
 import com.sky.entity.Dish;
@@ -86,5 +87,31 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     public void clean() {
         Long userId = BaseContext.getCurrentId();
         shoppingCartMapper.clean(userId);
+    }
+
+    /**
+     * 删除购物车中的一个商品
+     * @param shoppingCartDTO
+     */
+    @Override
+    public void deleteOfOne(ShoppingCartDTO shoppingCartDTO) {
+        ShoppingCart shoppingCart = new ShoppingCart();
+        BeanUtils.copyProperties(shoppingCartDTO,shoppingCart);
+        shoppingCart.setUserId(BaseContext.getCurrentId()); //必须set当前用户id,不然会删掉别人的购物车数据
+
+        //1.查询商品数量
+        List<ShoppingCart> list = shoppingCartMapper.list(shoppingCart);
+        if (list == null || list.isEmpty()) return;
+        Integer number = list.get(0).getNumber();
+
+        //2.判断当前商品是菜品/套餐
+        Long id = list.get(0).getId();
+
+        //3.判断商品数量
+        if (number > 1){
+            shoppingCartMapper.updateByNumbers(number - 1,id);
+        }else{
+            shoppingCartMapper.delete(id);
+        }
     }
 }
