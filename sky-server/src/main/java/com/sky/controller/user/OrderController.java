@@ -84,4 +84,16 @@ public class OrderController {
         orderService.cancelOrder(id);
         return Result.success();
     }
+
+    /**
+     * 再来一单
+     * @param id
+     * @return
+     */
+    @PostMapping("/repetition/{id}")
+    public Result anotherOrder(@PathVariable Long id){
+        log.info("再来一单,订单id:{}",id);
+        orderService.anotherOrder(id);
+        return Result.success();
+    }
 }

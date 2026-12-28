@@ -24,8 +24,6 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -268,4 +266,24 @@ public class OrderServiceImpl implements OrderService {
         orderMapper.update(orders);
     }
 
+    /**
+     * 再来一单
+     * @param id
+     */
+    @Override
+    public void anotherOrder(Long id) {
+        //1.根据订单id查询订单明细表
+        List<OrderDetail> orderDetailList = orderDetailMapper.queryByOrderId(id);
+
+        orderDetailList.forEach((o) ->{
+            ShoppingCart shoppingCart = new ShoppingCart();
+            BeanUtils.copyProperties(o,shoppingCart);
+            shoppingCart.setUserId(BaseContext.getCurrentId());
+            shoppingCart.setCreateTime(LocalDateTime.now());
+
+            //2.向购物车表插入数据
+            shoppingCartMapper.insert(shoppingCart);
+        });
+
+    }
 }
