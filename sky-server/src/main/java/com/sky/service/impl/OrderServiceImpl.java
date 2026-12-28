@@ -1,26 +1,29 @@
 package com.sky.service.impl;
 
 import com.alibaba.fastjson.JSONObject;
-import com.google.gson.JsonObject;
+import com.github.pagehelper.Page;
+import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
+import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
 import com.sky.dto.OrdersSubmitDTO;
 import com.sky.entity.*;
 import com.sky.exception.AddressBookBusinessException;
+import com.sky.exception.BaseException;
 import com.sky.exception.OrderBusinessException;
 import com.sky.exception.ShoppingCartBusinessException;
 import com.sky.mapper.*;
+import com.sky.result.PageResult;
 import com.sky.service.OrderService;
 import com.sky.utils.WeChatPayUtil;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
+import com.sky.vo.OrderVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -154,6 +157,70 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         orderMapper.update(orders);
+    }
+
+    /**
+     * 历史订单查询
+     * @param ordersPageQueryDTO
+     * @return
+     */
+    @Override
+    public PageResult queryHistory(OrdersPageQueryDTO ordersPageQueryDTO) {
+        //1.设置分页参数
+        PageHelper.startPage(ordersPageQueryDTO.getPage(),ordersPageQueryDTO.getPageSize());
+        ordersPageQueryDTO.setUserId(BaseContext.getCurrentId());
+
+        //2.分页查询
+        Page<Orders> page = orderMapper.pageQuery(ordersPageQueryDTO);
+
+        //3.根据订单id查询订单详情表
+        List<OrderVO> list = new ArrayList<>();
+
+        if (page != null && page.getTotal() > 0) {
+
+            for (Orders orders : page) {
+                Long orderId = orders.getId(); //获取订单id
+                List<OrderDetail> orderDetailList = orderDetailMapper.queryByOrderId(orderId);
+
+                OrderVO orderVO = new OrderVO();
+                BeanUtils.copyProperties(orders, orderVO);
+                orderVO.setOrderDetailList(orderDetailList);
+                list.add(orderVO);
+            }
+        }
+        return new PageResult(page.getTotal(),list);
+    }
+
+    /**
+     * 查询订单详情
+     * @param id
+     * @return
+     */
+    @Override
+    public OrderVO queryOrderDetails(Long id) {
+        //1.根据订单id查询订单表,获得一条订单数据
+        Orders orders = orderMapper.queryByOrderId(id);
+
+        if (orders == null){
+            throw new BaseException("订单不存在");
+        }
+
+        //用户校验(判断当前用户是否是订单的主人)
+        Long userId = orders.getUserId();
+        Long currentId = BaseContext.getCurrentId();
+        if (!userId.equals(currentId)){
+            throw new BaseException("订单归属错误!");
+        }
+
+        //2.根据订单id查询订单明细表,获得多条订单详细数据
+        List<OrderDetail> orderDetailList = orderDetailMapper.queryByOrderId(id);
+
+        //3.封装数据
+        OrderVO orderVO = new OrderVO();
+        BeanUtils.copyProperties(orders,orderVO);
+        orderVO.setOrderDetailList(orderDetailList);
+
+        return orderVO;
     }
 
 }
