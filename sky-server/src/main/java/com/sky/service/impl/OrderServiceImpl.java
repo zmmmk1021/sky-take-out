@@ -24,6 +24,8 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -135,6 +137,14 @@ public class OrderServiceImpl implements OrderService {
         OrderPaymentVO vo = jsonObject.toJavaObject(OrderPaymentVO.class);
         vo.setPackageStr(jsonObject.getString("package"));
 
+        //修改订单状态
+        Orders orders = orderMapper.getByNumber(ordersPaymentDTO.getOrderNumber());
+        orders.setStatus(Orders.TO_BE_CONFIRMED); //待接单
+        orders.setPayStatus(Orders.PAID); //已支付
+        orders.setPayMethod(1); //支付方式 1微信
+        orders.setCheckoutTime(LocalDateTime.now()); //结账时间
+        orderMapper.update(orders);
+
         return vo;
     }
 
@@ -202,7 +212,7 @@ public class OrderServiceImpl implements OrderService {
         Orders orders = orderMapper.queryByOrderId(id);
 
         if (orders == null){
-            throw new BaseException("订单不存在");
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
         }
 
         //用户校验(判断当前用户是否是订单的主人)
@@ -221,6 +231,41 @@ public class OrderServiceImpl implements OrderService {
         orderVO.setOrderDetailList(orderDetailList);
 
         return orderVO;
+    }
+
+    /**
+     * 取消订单
+     * @param id
+     */
+    @Override
+    public void cancelOrder(Long id) throws Exception {
+        Orders orders = orderMapper.queryByOrderId(id);
+
+        //校验订单是否存在
+        if (orders == null){
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+
+        int status = orders.getStatus();
+        if (status > 2){
+            throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
+        }
+
+        if (status == Orders.TO_BE_CONFIRMED){ //商家未接单需要退款
+           /* weChatPayUtil.refund(
+                    orders.getNumber(), //商户订单号
+                    orders.getNumber(), //商户退款单号
+                    new BigDecimal(0.01),//退款金额，单位 元
+                    new BigDecimal(0.01));//原订单金额*/
+
+            //支付状态修改为 退款
+            orders.setPayStatus(Orders.REFUND);
+        }
+
+        orders.setCancelReason("用户取消");
+        orders.setCancelTime(LocalDateTime.now());
+        orders.setStatus(Orders.CANCELLED);
+        orderMapper.update(orders);
     }
 
 }

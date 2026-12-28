@@ -72,4 +72,16 @@ public class OrderController {
         OrderVO orderVO = orderService.queryOrderDetails(id);
         return Result.success(orderVO);
     }
+
+    /**
+     * 取消订单
+     * @param id
+     * @return
+     */
+    @PutMapping("/cancel/{id}")
+    public Result cancelOrder(@PathVariable Long id) throws Exception {
+        log.info("取消订单,订单id是:{}",id);
+        orderService.cancelOrder(id);
+        return Result.success();
+    }
 }

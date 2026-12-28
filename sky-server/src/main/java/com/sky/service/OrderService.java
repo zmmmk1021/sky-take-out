@@ -37,4 +37,9 @@ public interface OrderService {
      * @return
      */
     OrderVO queryOrderDetails(Long id);
+
+    /**
+     * 取消订单
+     */
+    void cancelOrder(Long id) throws Exception;
 }
