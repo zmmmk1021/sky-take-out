@@ -7,6 +7,7 @@ import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
 import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.dto.OrdersPaymentDTO;
+import com.sky.dto.OrdersRejectionDTO;
 import com.sky.dto.OrdersSubmitDTO;
 import com.sky.entity.*;
 import com.sky.exception.AddressBookBusinessException;
@@ -216,12 +217,11 @@ public class OrderServiceImpl implements OrderService {
         }
 
         //用户校验(判断当前用户是否是订单的主人)
-        Long userId = orders.getUserId();
+        /*Long userId = orders.getUserId();
         Long currentId = BaseContext.getCurrentId();
         if (!userId.equals(currentId)){
             throw new BaseException("订单归属错误!");
-        }
-
+        }*/
         //2.根据订单id查询订单明细表,获得多条订单详细数据
         List<OrderDetail> orderDetailList = orderDetailMapper.queryByOrderId(id);
 
@@ -344,6 +344,42 @@ public class OrderServiceImpl implements OrderService {
         return orderStatisticsVO;
     }
 
+    /**
+     * 接单
+     * @param id
+     */
+    @Override
+    public void takeOrders(Long id) {
+        Orders orders = new Orders();
+        orders.setStatus(Orders.CONFIRMED);
+        orders.setId(id);
+        orderMapper.update(orders);
+    }
+
+    /**
+     * 拒单
+     * @param ordersRejectionDTO
+     */
+    @Override
+    public void rejectOrders(OrdersRejectionDTO ordersRejectionDTO) {
+        Orders orders = new Orders();
+        Long orderId = ordersRejectionDTO.getId();
+
+        orders.setId(orderId);
+        orders.setRejectionReason(ordersRejectionDTO.getRejectionReason());
+        orders.setStatus(Orders.CANCELLED);
+        orders.setCancelReason("商家拒单");
+        orders.setCancelTime(LocalDateTime.now());
+
+        //查询订单支付状态，如果为已支付就要退款
+        Orders o = orderMapper.queryByOrderId(orderId);
+        Integer payStatus = o.getPayStatus();
+        if (payStatus.equals(Orders.PAID)){
+            orders.setPayStatus(Orders.REFUND); //设置支付状态为退款
+        }
+
+        orderMapper.update(orders);
+    }
 }
 
 
