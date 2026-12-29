@@ -1,9 +1,6 @@
 package com.sky.service;
 
-import com.sky.dto.OrdersPageQueryDTO;
-import com.sky.dto.OrdersPaymentDTO;
-import com.sky.dto.OrdersRejectionDTO;
-import com.sky.dto.OrdersSubmitDTO;
+import com.sky.dto.*;
 import com.sky.result.PageResult;
 import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
@@ -43,7 +40,7 @@ public interface OrderService {
     /**
      * 取消订单
      */
-    void cancelOrder(Long id) throws Exception;
+    void cancelOrderUser(Long id) throws Exception;
 
     /**
      * 再来一单
@@ -77,4 +74,21 @@ public interface OrderService {
      * @param ordersRejectionDTO
      */
     void rejectOrders(OrdersRejectionDTO ordersRejectionDTO);
+
+    /**
+     * 取消订单
+     */
+    void cancelOrderAdmin(OrdersCancelDTO ordersCancelDTO);
+
+    /**
+     * 派送订单
+     * @param id
+     */
+    void deliveryOrders(Long id);
+
+    /**
+     * 完成订单
+     * @param id
+     */
+    void completeOrders(Long id);
 }
