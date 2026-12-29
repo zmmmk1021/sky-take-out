@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class OrderServiceImpl implements OrderService {
@@ -286,4 +287,43 @@ public class OrderServiceImpl implements OrderService {
         });
 
     }
+
+    /**
+     * 订单搜索
+     * @param ordersPageQueryDTO
+     * @return
+     */
+    @Override
+    public PageResult orderSearch(OrdersPageQueryDTO ordersPageQueryDTO) {
+        PageHelper.startPage(ordersPageQueryDTO.getPage(),ordersPageQueryDTO.getPageSize());
+        Page<Orders> page = orderMapper.pageQuery(ordersPageQueryDTO);
+
+        List<OrderVO> orderVOList = new ArrayList<>();
+
+        page.forEach((orders -> {
+            String orderDishes = getOrderDish(orders);
+            OrderVO orderVO = new OrderVO();
+            BeanUtils.copyProperties(orders,orderVO);
+            orderVO.setOrderDishes(orderDishes);
+            orderVOList.add(orderVO);
+        }));
+        return new PageResult(page.getTotal(),orderVOList);
+    }
+
+    /**
+     * 根据订单id查询订单菜品信息
+     * @param orders
+     * @return
+     */
+    private String getOrderDish(Orders orders){
+        List<OrderDetail> list = orderDetailMapper.queryByOrderId(orders.getId());
+        List<String> orderDishList = list.stream().map(x -> {
+            String orderDish = x.getName() + "*" + x.getNumber() + ";";
+            return orderDish;
+        }).collect(Collectors.toList());
+
+        return String.join("",orderDishList);
+    }
 }
+
+

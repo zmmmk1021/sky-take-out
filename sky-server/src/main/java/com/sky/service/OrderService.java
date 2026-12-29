@@ -48,4 +48,13 @@ public interface OrderService {
      * @param id
      */
     void anotherOrder(Long id);
+
+    //-----------------------------------------------------下面为商家端----------------------------------------------
+
+    /**
+     * 订单搜索
+     * @param ordersPageQueryDTO
+     * @return
+     */
+    PageResult orderSearch(OrdersPageQueryDTO ordersPageQueryDTO);
 }
