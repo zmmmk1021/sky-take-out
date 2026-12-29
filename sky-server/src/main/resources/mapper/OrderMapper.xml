@@ -55,4 +55,8 @@
         order by order_time desc
     </select>
 
+    <select id="countByStatus" resultType="Integer">
+        select count(*) from orders where status = #{status}
+    </select>
+
 </mapper>

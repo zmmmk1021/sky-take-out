@@ -53,4 +53,9 @@ public interface OrderMapper {
      */
     @Select("select * from orders where status = #{status} and order_time < #{time}")
     List<Orders> getByStatusAndOrderTimeLT(int status, LocalDateTime time);
+
+    /**
+     * 查询不同状态的订单数量
+     */
+    Integer countByStatus(Integer status);
 }
