@@ -61,8 +61,15 @@ public interface OrderMapper {
     Integer countByStatus(Integer status);
 
     /**
-     * 营业额查询
+     * 营业额统计
      * @param map
      */
     Double getTurnOver(Map map);
+
+    /**
+     * 订单统计
+     * @param mp
+     * @return
+     */
+    Integer ordersByCount(Map mp);
 }

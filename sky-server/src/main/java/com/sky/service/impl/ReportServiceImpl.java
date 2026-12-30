@@ -1,9 +1,12 @@
 package com.sky.service.impl;
 
+import com.sky.constant.MessageConstant;
 import com.sky.entity.Orders;
+import com.sky.exception.BaseException;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
+import com.sky.vo.OrderReportVO;
 import com.sky.vo.TurnoverReportVO;
 import com.sky.vo.UserReportVO;
 import org.apache.commons.lang3.StringUtils;
@@ -87,7 +90,7 @@ public class ReportServiceImpl implements ReportService {
         List<Integer> newNumList = new ArrayList<>();
         List<Integer> totalNumList = new ArrayList<>();
 
-        //select sum(id) from user where create_time > begin_time and create_time < end_time / create_time < end_time;
+        //select count(id) from user where create_time > begin_time and create_time < end_time / create_time < end_time;
         for (LocalDate date:DateList){
             LocalDateTime beginTime = LocalDateTime.of(date,LocalTime.MIN);
             LocalDateTime endTime = LocalDateTime.of(date,LocalTime.MAX);
@@ -103,6 +106,67 @@ public class ReportServiceImpl implements ReportService {
                 .dateList(StringUtils.join(DateList,","))
                 .newUserList(StringUtils.join(newNumList,","))
                 .totalUserList(StringUtils.join(totalNumList,","))
+                .build();
+    }
+
+    /**
+     * 订单统计
+     * @param begin
+     * @param end
+     * @return
+     */
+    @Override
+    public OrderReportVO getOrdersStatistics(LocalDate begin, LocalDate end) {
+
+        List<LocalDate> DateList = new ArrayList<>();
+        //循环取begin到end的所有日期封装到list集合
+        DateList.add(begin);
+        //begin 必须小于 end
+        if (begin.isAfter(end)){
+            throw new BaseException(MessageConstant.UNKNOWN_ERROR);
+        }
+        while (!begin.equals(end)){
+            begin = begin.plusDays(1);
+            DateList.add(begin);
+        }
+
+        //select count(id) from orders where stauts = 5 有效订单数
+        //select count(*) from orders
+
+        List<Integer> validOrdersNumList = new ArrayList<>();
+        List<Integer> totalOrdersNumList = new ArrayList<>();
+        for (LocalDate date:DateList){
+            LocalDateTime beginTime = LocalDateTime.of(date,LocalTime.MIN);
+            LocalDateTime endTime = LocalDateTime.of(date,LocalTime.MAX);
+            Map mp = new HashMap();
+            mp.put("begin",beginTime);
+            mp.put("end",endTime);
+            mp.put("status",Orders.COMPLETED);
+            Integer validOrdersNum = orderMapper.ordersByCount(mp);
+            mp.remove("status");
+            Integer totalOrdersNum = orderMapper.ordersByCount(mp);
+            validOrdersNumList.add(validOrdersNum);
+            totalOrdersNumList.add(totalOrdersNum);
+        }
+
+        int totalOrderCount = 0;
+        int validOrderCount = 0;
+        for (int t : totalOrdersNumList) {
+            totalOrderCount += t;
+        }
+        for (int v : validOrdersNumList) {
+            validOrderCount += v;
+        }
+        Double orderCompletionRate = totalOrderCount == 0 ? 0.0 :(double)validOrderCount / totalOrderCount;
+
+        return OrderReportVO
+                .builder()
+                .orderCountList(StringUtils.join(totalOrdersNumList,","))
+                .validOrderCountList(StringUtils.join(validOrdersNumList,","))
+                .dateList(StringUtils.join(DateList,","))
+                .totalOrderCount(totalOrderCount)
+                .validOrderCount(validOrderCount)
+                .orderCompletionRate(orderCompletionRate)
                 .build();
     }
 }
