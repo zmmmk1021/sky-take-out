@@ -1,6 +1,7 @@
 package com.sky.mapper;
 
 import com.github.pagehelper.Page;
+import com.sky.dto.GoodsSalesDTO;
 import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.entity.Orders;
 import org.apache.ibatis.annotations.Mapper;
@@ -72,4 +73,11 @@ public interface OrderMapper {
      * @return
      */
     Integer ordersByCount(Map mp);
+
+    /**
+     * 统计销量前10的菜品和套餐
+     * @param map
+     * @return
+     */
+    List<GoodsSalesDTO> DishAndMealTop10BySum(Map<String, Object> map);
 }
