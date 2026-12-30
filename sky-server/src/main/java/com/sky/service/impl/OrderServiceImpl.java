@@ -1,5 +1,6 @@
 package com.sky.service.impl;
 
+import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
@@ -8,7 +9,6 @@ import com.sky.context.BaseContext;
 import com.sky.dto.*;
 import com.sky.entity.*;
 import com.sky.exception.AddressBookBusinessException;
-import com.sky.exception.BaseException;
 import com.sky.exception.OrderBusinessException;
 import com.sky.exception.ShoppingCartBusinessException;
 import com.sky.mapper.*;
@@ -19,13 +19,16 @@ import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderStatisticsVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
+import com.sky.websocket.WebSocketServer;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -43,6 +46,8 @@ public class OrderServiceImpl implements OrderService {
     private UserMapper userMapper;
     @Autowired
     private WeChatPayUtil weChatPayUtil;
+    @Autowired
+    private WebSocketServer webSocketServer;
 
     /**
      * 用户下单
@@ -136,12 +141,22 @@ public class OrderServiceImpl implements OrderService {
         vo.setPackageStr(jsonObject.getString("package"));
 
         //修改订单状态
-        Orders orders = orderMapper.getByNumber(ordersPaymentDTO.getOrderNumber());
+        String content = ordersPaymentDTO.getOrderNumber(); //订单号
+        Orders orders = orderMapper.getByNumber(content);
         orders.setStatus(Orders.TO_BE_CONFIRMED); //待接单
         orders.setPayStatus(Orders.PAID); //已支付
         orders.setPayMethod(1); //支付方式 1微信
         orders.setCheckoutTime(LocalDateTime.now()); //结账时间
         orderMapper.update(orders);
+
+        //通过websocket向商家客户端发送来单提醒
+        Map map = new HashMap();
+        map.put("type",1); //type为1表示来单提醒
+        map.put("content","订单号:" + content); //订单号
+        map.put("orderId",orders.getId());
+        String json = JSON.toJSONString(map);
+
+        webSocketServer.sendToAllClient(json);
 
         return vo;
     }
