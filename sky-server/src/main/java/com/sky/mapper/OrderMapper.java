@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Select;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Mapper
 public interface OrderMapper {
@@ -58,4 +59,10 @@ public interface OrderMapper {
      * 查询不同状态的订单数量
      */
     Integer countByStatus(Integer status);
+
+    /**
+     * 营业额查询
+     * @param map
+     */
+    Double getTurnOver(Map map);
 }
