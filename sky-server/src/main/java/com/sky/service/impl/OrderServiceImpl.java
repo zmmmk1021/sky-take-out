@@ -90,13 +90,13 @@ public class OrderServiceImpl implements OrderService {
         orderMapper.insert(orders);
 
         //3.往订单明细表里插入n条数据
-        List<OrderDetail> orderDetailList = new ArrayList<>();
-        for (ShoppingCart sc : list){
+        List<OrderDetail> orderDetailList = list.stream().map(sc -> {
             OrderDetail orderDetail = new OrderDetail();
-            BeanUtils.copyProperties(sc,orderDetail);
+            BeanUtils.copyProperties(sc, orderDetail);
             orderDetail.setOrderId(orders.getId());
-            orderDetailList.add(orderDetail);
-        }
+            return orderDetail;
+        }).collect(Collectors.toList());
+
         orderDetailMapper.insertBatch(orderDetailList);
 
         //4.清空购物车
@@ -330,10 +330,9 @@ public class OrderServiceImpl implements OrderService {
      */
     private String getOrderDish(Orders orders){
         List<OrderDetail> list = orderDetailMapper.queryByOrderId(orders.getId());
-        List<String> orderDishList = list.stream().map(x -> {
-            String orderDish = x.getName() + "*" + x.getNumber() + ";";
-            return orderDish;
-        }).collect(Collectors.toList());
+        List<String> orderDishList = list.stream()
+                .map(x -> x.getName() + "*" + x.getNumber() + ";")
+                .collect(Collectors.toList());
 
         return String.join("",orderDishList);
     }

@@ -32,6 +32,28 @@ public class ReportServiceImpl implements ReportService {
     private UserMapper userMapper;
 
     /**
+     * 获取日期列表
+     * @param begin
+     * @param end
+     * @return
+     */
+    private List<LocalDate> getDateList(LocalDate begin, LocalDate end){
+        //如果begin > end直接抛异常
+        if (begin.isAfter(end)) throw new BaseException(MessageConstant.UNKNOWN_ERROR);
+
+        List<LocalDate> dateList = new ArrayList<>();
+
+        //循环取begin到end的所有日期封装到list集合
+        dateList.add(begin);
+        while (!begin.equals(end)){
+            begin = begin.plusDays(1);
+            dateList.add(begin);
+        }
+        return dateList;
+    }
+
+
+    /**
      * 营业额统计
      * @param begin
      * @param end
@@ -40,18 +62,11 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public TurnoverReportVO getTurnOverStatistics(LocalDate begin, LocalDate end) {
 
-        List<LocalDate> DateList = new ArrayList<>();
-        //循环取begin到end的所有日期封装到list集合
-        DateList.add(begin);
-        while (!begin.equals(end)){
-            begin = begin.plusDays(1);
-            DateList.add(begin);
-        }
-
+        List<LocalDate> dateList = getDateList(begin,end);
         //select sum(amount) from orders where order_time < ? and order_time > ? and status = 5
 
         List<Double> turnoverList = new ArrayList<>();
-        for (LocalDate date:DateList){
+        for (LocalDate date:dateList){
 
             //转换begin和end的日期类型(LocalDate -> LocalDateTime)
             LocalDateTime beginTime = LocalDateTime.of(date,LocalTime.MIN);
@@ -68,7 +83,7 @@ public class ReportServiceImpl implements ReportService {
 
         return TurnoverReportVO
                 .builder()
-                .dateList(StringUtils.join(DateList, ","))
+                .dateList(StringUtils.join(dateList, ","))
                 .turnoverList(StringUtils.join(turnoverList,","))
                 .build();
     }
@@ -82,19 +97,12 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public UserReportVO getUserStatistics(LocalDate begin, LocalDate end) {
 
-        List<LocalDate> DateList = new ArrayList<>();
-        //循环取begin到end的所有日期封装到list集合
-        DateList.add(begin);
-        while (!begin.equals(end)){
-            begin = begin.plusDays(1);
-            DateList.add(begin);
-        }
-
+        List<LocalDate> dateList = getDateList(begin,end);
         List<Integer> newNumList = new ArrayList<>();
         List<Integer> totalNumList = new ArrayList<>();
 
         //select count(id) from user where create_time > begin_time and create_time < end_time / create_time < end_time;
-        for (LocalDate date:DateList){
+        for (LocalDate date:dateList){
             LocalDateTime beginTime = LocalDateTime.of(date,LocalTime.MIN);
             LocalDateTime endTime = LocalDateTime.of(date,LocalTime.MAX);
 
@@ -106,7 +114,7 @@ public class ReportServiceImpl implements ReportService {
 
         return UserReportVO
                 .builder()
-                .dateList(StringUtils.join(DateList,","))
+                .dateList(StringUtils.join(dateList,","))
                 .newUserList(StringUtils.join(newNumList,","))
                 .totalUserList(StringUtils.join(totalNumList,","))
                 .build();
@@ -121,24 +129,13 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public OrderReportVO getOrdersStatistics(LocalDate begin, LocalDate end) {
 
-        List<LocalDate> DateList = new ArrayList<>();
-        //循环取begin到end的所有日期封装到list集合
-        DateList.add(begin);
-        //begin 必须小于 end
-        if (begin.isAfter(end)){
-            throw new BaseException(MessageConstant.UNKNOWN_ERROR);
-        }
-        while (!begin.equals(end)){
-            begin = begin.plusDays(1);
-            DateList.add(begin);
-        }
-
-        //select count(id) from orders where stauts = 5 有效订单数
+        List<LocalDate> dateList = getDateList(begin,end);
+        //select count(id) from orders where status = 5 有效订单数
         //select count(*) from orders
 
         List<Integer> validOrdersNumList = new ArrayList<>();
         List<Integer> totalOrdersNumList = new ArrayList<>();
-        for (LocalDate date:DateList){
+        for (LocalDate date:dateList){
             LocalDateTime beginTime = LocalDateTime.of(date,LocalTime.MIN);
             LocalDateTime endTime = LocalDateTime.of(date,LocalTime.MAX);
             Map mp = new HashMap();
@@ -152,21 +149,19 @@ public class ReportServiceImpl implements ReportService {
             totalOrdersNumList.add(totalOrdersNum);
         }
 
-        int totalOrderCount = 0;
-        int validOrderCount = 0;
-        for (int t : totalOrdersNumList) {
-            totalOrderCount += t;
-        }
-        for (int v : validOrdersNumList) {
-            validOrderCount += v;
-        }
+        Integer totalOrderCount = totalOrdersNumList.stream()
+                .reduce(0, (result, element) -> result + element);
+
+        Integer validOrderCount = validOrdersNumList.stream()
+                .reduce(0, (result, element) -> result + element);
+
         Double orderCompletionRate = totalOrderCount == 0 ? 0.0 :(double)validOrderCount / totalOrderCount;
 
         return OrderReportVO
                 .builder()
                 .orderCountList(StringUtils.join(totalOrdersNumList,","))
                 .validOrderCountList(StringUtils.join(validOrdersNumList,","))
-                .dateList(StringUtils.join(DateList,","))
+                .dateList(StringUtils.join(dateList,","))
                 .totalOrderCount(totalOrderCount)
                 .validOrderCount(validOrderCount)
                 .orderCompletionRate(orderCompletionRate)
